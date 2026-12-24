@@ -1,0 +1,709 @@
+{
+    "openapi": "3.0.3",
+    "info": {
+        "title": "API Réseau ferroviaire",
+        "version": "1.0.0",
+        "description": "Contrat REST exposé par l'application Gestionnaire et utilisé par l'application Usager."
+    },
+    "servers": [
+        {
+            "url": "http://localhost:8080",
+            "description": "Application Gestionnaire en local"
+        }
+    ],
+    "tags": [
+        {
+            "name": "Train",
+            "description": "Consultation des trains"
+        },
+        {
+            "name": "Gare",
+            "description": "Consultation des gares"
+        },
+        {
+            "name": "Trajet",
+            "description": "Recherche et consultation des trajets"
+        },
+        {
+            "name": "Reservation",
+            "description": "Réservation et annulation"
+        }
+    ],
+    "paths": {
+        "/train/consulter": {
+            "get": {
+                "tags": [
+                    "Train"
+                ],
+                "operationId": "consulterTrain",
+                "summary": "Consulter un train par son matricule",
+                "parameters": [
+                    {
+                        "name": "matricule",
+                        "in": "query",
+                        "required": true,
+                        "description": "Matricule du train",
+                        "schema": {
+                            "type": "string",
+                            "minLength": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Train trouvé",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Train"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Requête invalide",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Erreur"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Ressource introuvable",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Erreur"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/gares": {
+            "get": {
+                "tags": [
+                    "Gare"
+                ],
+                "operationId": "listerGares",
+                "summary": "Lister les gares du réseau",
+                "responses": {
+                    "200": {
+                        "description": "Liste des gares",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Gare"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/trajets": {
+            "get": {
+                "tags": [
+                    "Trajet"
+                ],
+                "operationId": "rechercherTrajets",
+                "summary": "Rechercher les trajets entre deux gares à une date",
+                "description": "Les horaires, les quais et la durée renvoyés concernent la portion demandée. La liste est vide si aucun trajet ne convient.",
+                "parameters": [
+                    {
+                        "name": "depart",
+                        "in": "query",
+                        "required": true,
+                        "description": "Nom de la gare de départ",
+                        "schema": {
+                            "type": "string",
+                            "minLength": 1
+                        }
+                    },
+                    {
+                        "name": "arrivee",
+                        "in": "query",
+                        "required": true,
+                        "description": "Nom de la gare d'arrivée",
+                        "schema": {
+                            "type": "string",
+                            "minLength": 1
+                        }
+                    },
+                    {
+                        "name": "date",
+                        "in": "query",
+                        "required": true,
+                        "description": "Date de départ",
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Trajets correspondants",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/Trajet"
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Requête invalide",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Erreur"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Ressource introuvable",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Erreur"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/trajets/{id}": {
+            "get": {
+                "tags": [
+                    "Trajet"
+                ],
+                "operationId": "consulterTrajet",
+                "summary": "Consulter un trajet complet",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "Identifiant du trajet",
+                        "schema": {
+                            "type": "integer",
+                            "format": "int64"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Trajet trouvé",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Trajet"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Ressource introuvable",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Erreur"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/reservations": {
+            "post": {
+                "tags": [
+                    "Reservation"
+                ],
+                "operationId": "reserverTrajet",
+                "summary": "Réserver une place sur un trajet",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/DemandeReservation"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Réservation créée",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Reservation"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "description": "Requête invalide",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Erreur"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Ressource introuvable",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Erreur"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Plus de place disponible sur la section demandée",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Erreur"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/reservations/{id}": {
+            "get": {
+                "tags": [
+                    "Reservation"
+                ],
+                "operationId": "consulterReservation",
+                "summary": "Consulter une réservation",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "Identifiant de la réservation",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Réservation trouvée",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Reservation"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Ressource introuvable",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Erreur"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Reservation"
+                ],
+                "operationId": "annulerReservation",
+                "summary": "Annuler une réservation",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "Identifiant de la réservation",
+                        "schema": {
+                            "type": "string",
+                            "format": "uuid"
+                        }
+                    }
+                ],
+                "responses": {
+                    "204": {
+                        "description": "Réservation annulée"
+                    },
+                    "404": {
+                        "description": "Ressource introuvable",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Erreur"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "TypeTrain": {
+                "type": "string",
+                "enum": [
+                    "TER",
+                    "TGV"
+                ]
+            },
+            "PositionPlace": {
+                "type": "string",
+                "description": "Place côté fenêtre ou côté couloir",
+                "enum": [
+                    "FENETRE",
+                    "COULOIR"
+                ]
+            },
+            "Gare": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "nom",
+                    "nombreQuais"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "nom": {
+                        "type": "string",
+                        "example": "Le Mans"
+                    },
+                    "nombreQuais": {
+                        "type": "integer",
+                        "format": "int32",
+                        "minimum": 1,
+                        "example": 4
+                    }
+                }
+            },
+            "Place": {
+                "type": "object",
+                "required": [
+                    "numero",
+                    "position"
+                ],
+                "properties": {
+                    "numero": {
+                        "type": "integer",
+                        "format": "int32",
+                        "minimum": 1
+                    },
+                    "position": {
+                        "$ref": "#/components/schemas/PositionPlace"
+                    }
+                }
+            },
+            "Wagon": {
+                "type": "object",
+                "required": [
+                    "numero",
+                    "places"
+                ],
+                "properties": {
+                    "numero": {
+                        "type": "integer",
+                        "format": "int32",
+                        "minimum": 1
+                    },
+                    "places": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Place"
+                        }
+                    }
+                }
+            },
+            "Train": {
+                "type": "object",
+                "required": [
+                    "matricule",
+                    "wagons"
+                ],
+                "properties": {
+                    "matricule": {
+                        "type": "string",
+                        "example": "8921"
+                    },
+                    "type": {
+                        "$ref": "#/components/schemas/TypeTrain"
+                    },
+                    "vitesseMaxKmh": {
+                        "type": "integer",
+                        "format": "int32",
+                        "minimum": 1,
+                        "example": 160
+                    },
+                    "wagons": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Wagon"
+                        }
+                    }
+                }
+            },
+            "Etape": {
+                "type": "object",
+                "required": [
+                    "ordre",
+                    "gare",
+                    "quai"
+                ],
+                "properties": {
+                    "ordre": {
+                        "type": "integer",
+                        "format": "int32",
+                        "minimum": 0
+                    },
+                    "gare": {
+                        "type": "string",
+                        "description": "Nom de la gare",
+                        "example": "Le Mans"
+                    },
+                    "quai": {
+                        "type": "integer",
+                        "format": "int32",
+                        "minimum": 1
+                    },
+                    "heureArrivee": {
+                        "type": "string",
+                        "description": "Absente pour la première étape",
+                        "example": "2027-01-15T08:30:00+01:00",
+                        "format": "date-time"
+                    },
+                    "heureDepart": {
+                        "type": "string",
+                        "description": "Absente pour la dernière étape",
+                        "example": "2027-01-15T08:30:00+01:00",
+                        "format": "date-time"
+                    }
+                }
+            },
+            "Trajet": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "matriculeTrain",
+                    "gareDepart",
+                    "quaiDepart",
+                    "heureDepart",
+                    "gareArrivee",
+                    "quaiArrivee",
+                    "heureArrivee",
+                    "dureeMinutes",
+                    "placesDisponibles",
+                    "etapes"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "matriculeTrain": {
+                        "type": "string",
+                        "example": "8921"
+                    },
+                    "typeTrain": {
+                        "$ref": "#/components/schemas/TypeTrain"
+                    },
+                    "gareDepart": {
+                        "type": "string"
+                    },
+                    "quaiDepart": {
+                        "type": "integer",
+                        "format": "int32",
+                        "minimum": 1
+                    },
+                    "heureDepart": {
+                        "type": "string",
+                        "description": "Heure de départ",
+                        "example": "2027-01-15T08:30:00+01:00",
+                        "format": "date-time"
+                    },
+                    "gareArrivee": {
+                        "type": "string"
+                    },
+                    "quaiArrivee": {
+                        "type": "integer",
+                        "format": "int32",
+                        "minimum": 1
+                    },
+                    "heureArrivee": {
+                        "type": "string",
+                        "description": "Heure d'arrivée",
+                        "example": "2027-01-15T08:30:00+01:00",
+                        "format": "date-time"
+                    },
+                    "dureeMinutes": {
+                        "type": "integer",
+                        "format": "int32",
+                        "minimum": 0,
+                        "description": "Durée calculée, arrêts compris",
+                        "example": 75
+                    },
+                    "placesDisponibles": {
+                        "type": "integer",
+                        "format": "int32",
+                        "minimum": 0,
+                        "description": "Places libres sur toute la portion"
+                    },
+                    "etapes": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Etape"
+                        }
+                    }
+                }
+            },
+            "DemandeReservation": {
+                "type": "object",
+                "required": [
+                    "trajetId",
+                    "gareDepart",
+                    "gareArrivee",
+                    "nomUsager"
+                ],
+                "properties": {
+                    "trajetId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "gareDepart": {
+                        "type": "string",
+                        "description": "Gare de montée",
+                        "minLength": 1
+                    },
+                    "gareArrivee": {
+                        "type": "string",
+                        "description": "Gare de descente",
+                        "minLength": 1
+                    },
+                    "nomUsager": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100
+                    },
+                    "positionSouhaitee": {
+                        "$ref": "#/components/schemas/PositionPlace"
+                    }
+                }
+            },
+            "Reservation": {
+                "type": "object",
+                "required": [
+                    "id",
+                    "trajetId",
+                    "nomUsager",
+                    "matriculeTrain",
+                    "gareDepart",
+                    "quaiDepart",
+                    "heureDepart",
+                    "gareArrivee",
+                    "heureArrivee",
+                    "numeroWagon",
+                    "numeroPlace",
+                    "position"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "string",
+                        "format": "uuid"
+                    },
+                    "trajetId": {
+                        "type": "integer",
+                        "format": "int64"
+                    },
+                    "nomUsager": {
+                        "type": "string"
+                    },
+                    "matriculeTrain": {
+                        "type": "string"
+                    },
+                    "gareDepart": {
+                        "type": "string"
+                    },
+                    "quaiDepart": {
+                        "type": "integer",
+                        "format": "int32",
+                        "minimum": 1
+                    },
+                    "heureDepart": {
+                        "type": "string",
+                        "description": "Heure de départ",
+                        "example": "2027-01-15T08:30:00+01:00",
+                        "format": "date-time"
+                    },
+                    "gareArrivee": {
+                        "type": "string"
+                    },
+                    "heureArrivee": {
+                        "type": "string",
+                        "description": "Heure d'arrivée",
+                        "example": "2027-01-15T08:30:00+01:00",
+                        "format": "date-time"
+                    },
+                    "numeroWagon": {
+                        "type": "integer",
+                        "format": "int32",
+                        "minimum": 1
+                    },
+                    "numeroPlace": {
+                        "type": "integer",
+                        "format": "int32",
+                        "minimum": 1
+                    },
+                    "position": {
+                        "$ref": "#/components/schemas/PositionPlace"
+                    }
+                }
+            },
+            "Erreur": {
+                "type": "object",
+                "required": [
+                    "code",
+                    "message"
+                ],
+                "properties": {
+                    "code": {
+                        "type": "string",
+                        "example": "TRAIN_INTROUVABLE"
+                    },
+                    "message": {
+                        "type": "string",
+                        "example": "Aucun train avec le matricule 1234"
+                    }
+                }
+            }
+        }
+    }
+}

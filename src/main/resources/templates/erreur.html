@@ -1,0 +1,11 @@
+<!DOCTYPE HTML>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/page :: entete('Erreur')}"></head>
+<body>
+<header th:replace="~{fragments/page :: menu}"></header>
+<main>
+    <div th:replace="~{fragments/page :: messages}"></div>
+    <p><a class="bouton" th:href="@{/}">Revenir à la recherche</a></p>
+</main>
+</body>
+</html>

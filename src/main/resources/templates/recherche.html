@@ -1,0 +1,61 @@
+<!DOCTYPE HTML>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/page :: entete('Rechercher')}"></head>
+<body>
+<header th:replace="~{fragments/page :: menu}"></header>
+<main>
+    <div th:replace="~{fragments/page :: messages}"></div>
+    <h1>Rechercher un trajet</h1>
+
+    <section>
+        <form method="get" th:action="@{/trajets}">
+            <label>Départ
+                <select name="depart" required>
+                    <option value=""></option>
+                    <option th:each="gare : ${gares}" th:value="${gare.nom}" th:text="${gare.nom}" th:selected="${gare.nom == depart}"></option>
+                </select>
+            </label>
+            <label>Arrivée
+                <select name="arrivee" required>
+                    <option value=""></option>
+                    <option th:each="gare : ${gares}" th:value="${gare.nom}" th:text="${gare.nom}" th:selected="${gare.nom == arrivee}"></option>
+                </select>
+            </label>
+            <label>Date<input type="date" name="date" th:value="${date}" required /></label>
+            <button type="submit">Rechercher</button>
+        </form>
+    </section>
+
+    <section th:if="${trajets}">
+        <h2 th:text="|${depart} – ${arrivee}, le ${#temporals.format(date, 'dd/MM/yyyy')}|"></h2>
+        <p class="vide" th:if="${#lists.isEmpty(trajets)}">Aucun train à cette date.</p>
+        <table th:unless="${#lists.isEmpty(trajets)}">
+            <thead><tr><th>Départ</th><th>Arrivée</th><th>Durée</th><th>Train</th><th>Quai</th><th>Places</th><th></th></tr></thead>
+            <tbody>
+            <tr th:each="trajet : ${trajets}">
+                <td th:text="${#temporals.format(trajet.heureDepart, 'HH:mm')}"></td>
+                <td th:text="${#temporals.format(trajet.heureArrivee, 'HH:mm')}"></td>
+                <td th:text="|${trajet.dureeMinutes} min|"></td>
+                <td th:text="|${trajet.typeTrain} ${trajet.matriculeTrain}|"></td>
+                <td th:text="${trajet.quaiDepart}"></td>
+                <td th:text="${trajet.placesDisponibles}"></td>
+                <td>
+                    <a class="bouton" th:if="${trajet.placesDisponibles > 0}"
+                       th:href="@{/reservations/saisie(trajetId=${trajet.id},depart=${depart},arrivee=${arrivee})}">Réserver</a>
+                    <span th:unless="${trajet.placesDisponibles > 0}">Complet</span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </section>
+
+    <section>
+        <h2>Retrouver ma réservation</h2>
+        <form method="get" th:action="@{/reservations}">
+            <label>Numéro de réservation<input type="text" name="id" size="38" required /></label>
+            <button type="submit">Afficher</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

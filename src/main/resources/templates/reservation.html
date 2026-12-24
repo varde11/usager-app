@@ -1,0 +1,25 @@
+<!DOCTYPE HTML>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/page :: entete('Ma réservation')}"></head>
+<body>
+<header th:replace="~{fragments/page :: menu}"></header>
+<main>
+    <div th:replace="~{fragments/page :: messages}"></div>
+    <h1>Ma réservation</h1>
+
+    <section>
+        <dl>
+            <dt>Numéro</dt><dd th:text="${reservation.id}"></dd>
+            <dt>Nom</dt><dd th:text="${reservation.nomUsager}"></dd>
+            <dt>Train</dt><dd th:text="${reservation.matriculeTrain}"></dd>
+            <dt>Départ</dt><dd th:text="|${reservation.gareDepart}, quai ${reservation.quaiDepart}, le ${#temporals.format(reservation.heureDepart, 'dd/MM/yyyy à HH:mm')}|"></dd>
+            <dt>Arrivée</dt><dd th:text="|${reservation.gareArrivee}, à ${#temporals.format(reservation.heureArrivee, 'HH:mm')}|"></dd>
+            <dt>Place</dt><dd th:text="|Wagon ${reservation.numeroWagon}, place ${reservation.numeroPlace}, côté ${reservation.position.name() == 'FENETRE' ? 'fenêtre' : 'couloir'}|"></dd>
+        </dl>
+        <form method="post" th:action="@{/reservations/{id}/annuler(id=${reservation.id})}">
+            <button type="submit" class="danger">Annuler la réservation</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!DOCTYPE HTML>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:replace="~{fragments/page :: entete('Réserver')}"></head>
+<body>
+<header th:replace="~{fragments/page :: menu}"></header>
+<main>
+    <div th:replace="~{fragments/page :: messages}"></div>
+    <h1>Réserver une place</h1>
+
+    <section>
+        <dl>
+            <dt>Train</dt><dd th:text="${portion.train}"></dd>
+            <dt>Départ</dt><dd th:text="|${portion.gareDepart}, quai ${portion.quai}, le ${#temporals.format(portion.heureDepart, 'dd/MM/yyyy à HH:mm')}|"></dd>
+            <dt>Arrivée</dt><dd th:text="|${portion.gareArrivee}, à ${#temporals.format(portion.heureArrivee, 'HH:mm')}|"></dd>
+        </dl>
+        <form method="post" th:action="@{/reservations}" th:object="${demande}">
+            <input type="hidden" th:field="*{trajetId}" />
+            <input type="hidden" th:field="*{gareDepart}" />
+            <input type="hidden" th:field="*{gareArrivee}" />
+            <label>Nom<input type="text" th:field="*{nomUsager}" maxlength="100" required /></label>
+            <label>Place souhaitée
+                <select th:field="*{positionSouhaitee}">
+                    <option value="">Indifférent</option>
+                    <option th:each="position : ${positions}" th:value="${position.name()}"
+                            th:text="${position.name() == 'FENETRE' ? 'Fenêtre' : 'Couloir'}"></option>
+                </select>
+            </label>
+            <button type="submit">Réserver</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>

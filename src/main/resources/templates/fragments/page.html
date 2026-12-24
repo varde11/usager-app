@@ -1,0 +1,19 @@
+<!DOCTYPE HTML>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head th:fragment="entete(titre)">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title th:text="${titre} + ' – Voyager en train'">Voyager en train</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}" />
+</head>
+<body>
+<header th:fragment="menu">
+    <strong>Voyager en train</strong>
+    <nav><a th:href="@{/}">Rechercher un trajet</a></nav>
+</header>
+<div th:fragment="messages">
+    <p th:if="${message}" class="succes" role="status" th:text="${message}"></p>
+    <p th:if="${erreur}" class="erreur" role="alert" th:text="${erreur}"></p>
+</div>
+</body>
+</html>
